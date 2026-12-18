@@ -1,5 +1,6 @@
 package io.qameta.allure.gradle.report
 
+import io.qameta.allure.Allure
 import io.qameta.allure.gradle.rule.GradleTestVersion
 import io.qameta.allure.gradle.rule.GradleRunnerRule
 import org.apache.commons.compress.archivers.zip.UnixStat
@@ -41,6 +42,11 @@ class Allure3ReportIntegrationTest {
 
         assertNpmSymlink(projectDir.resolve("build/allure/node/bin/npm"))
         assertNpmSymlink(projectDir.resolve("build/allure/commandline/node/bin/npm"))
+        Allure.step("Verify npm resolves the provisioned Node.js during installation", Allure.ThrowableRunnableVoid {
+            val npmNode = projectDir.resolve("build/allure/allure3/npm-node.txt").readText().trim()
+            assertThat(File(npmNode).canonicalFile)
+                .isEqualTo(projectDir.resolve("build/allure/node/bin/node").canonicalFile)
+        })
 
         val configFile = projectDir.resolve("build/tmp/allureReport/allurerc.json")
         assertThat(configFile)
@@ -429,6 +435,7 @@ class Allure3ReportIntegrationTest {
               esac
             done
             mkdir -p "${'$'}PREFIX/node_modules/allure"
+            command -v node > "${'$'}PREFIX/npm-node.txt"
             printf '%s\n' "${'$'}TARGET" > "${'$'}PREFIX/install-target.txt"
             printf 'console.log("fake allure");\n' > "${'$'}PREFIX/node_modules/allure/cli.js"
             """.trimIndent() + "\n"
@@ -550,7 +557,6 @@ class Allure3ReportIntegrationTest {
         .withProjectDir(projectDir)
         .withGradleVersion(GradleTestVersion.current())
         .withPluginClasspath()
-        .withTestKitDir(GradleRunnerRule.testKitDirFor(projectDir))
         .forwardOutput()
 
     private fun commonArgs(vararg tasks: String): List<String> = listOf(

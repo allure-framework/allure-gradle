@@ -58,7 +58,6 @@ internal object AllureRuntimeMatrixSupport {
         .withProjectDir(projectDir)
         .withGradleVersion(gradleVersion)
         .withPluginClasspath()
-        .withTestKitDir(GradleRunnerRule.testKitDirFor(projectDir))
         .forwardOutput()
 
     fun build(projectDir: File, vararg tasks: String): BuildResult {

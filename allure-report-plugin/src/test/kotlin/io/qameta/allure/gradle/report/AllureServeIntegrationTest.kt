@@ -44,7 +44,6 @@ class AllureServeIntegrationTest {
                 .withProjectDir(projectDir)
                 .withGradleVersion(gradleVersion)
                 .withPluginClasspath()
-                .withTestKitDir(GradleRunnerRule.testKitDirFor(projectDir))
                 .withArguments(arguments)
                 .forwardOutput()
                 .build()

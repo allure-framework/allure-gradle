@@ -47,7 +47,6 @@ class KotlinDslReportTest {
         .withProjectDir(projectDir)
         .withGradleVersion(version)
         .withPluginClasspath()
-        .withTestKitDir(GradleRunnerRule.testKitDirFor(projectDir))
         .forwardOutput()
 
     private fun commonArgs(vararg tasks: String) = listOf(

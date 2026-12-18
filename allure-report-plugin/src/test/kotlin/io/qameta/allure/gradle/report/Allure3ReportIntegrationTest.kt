@@ -557,7 +557,6 @@ class Allure3ReportIntegrationTest {
         .withProjectDir(projectDir)
         .withGradleVersion(GradleTestVersion.current())
         .withPluginClasspath()
-        .withTestKitDir(GradleRunnerRule.testKitDirFor(projectDir))
         .forwardOutput()
 
     private fun commonArgs(vararg tasks: String): List<String> = listOf(

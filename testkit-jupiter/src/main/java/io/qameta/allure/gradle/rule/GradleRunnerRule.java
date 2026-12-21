@@ -51,18 +51,12 @@ public class GradleRunnerRule {
 
     private File projectDir;
 
-    private File testKitDir;
-
     public BuildResult getBuildResult() {
         return this.buildResult;
     }
 
     public File getProjectDir() {
         return this.projectDir;
-    }
-
-    public File getTestKitDir() {
-        return this.testKitDir;
     }
 
     public GradleRunnerRule version(String version) {
@@ -95,7 +89,6 @@ public class GradleRunnerRule {
         rootDir.mkdirs();
         projectDir = copyProject(rootDir, project);
         ensureSettingsFile(projectDir);
-        testKitDir = testKitDirFor(projectDir);
         checkGradleCompatibility();
         return this;
     }
@@ -132,7 +125,6 @@ public class GradleRunnerRule {
                 .withProjectDir(projectDir)
                 .withArguments(args)
                 .withGradleVersion(gradleVersion)
-                .withTestKitDir(testKitDir)
                 .withPluginClasspath()
                 .withEnvironment(nestedGradleEnvironment())
                 .forwardOutput();
@@ -235,18 +227,6 @@ public class GradleRunnerRule {
         } catch (IOException e) {
             throw new RuntimeException("Unable to create settings file in " + projectDir, e);
         }
-    }
-
-    public static File testKitDirFor(File projectDir) {
-        File absoluteProjectDir = projectDir.getAbsoluteFile();
-        File parentDir = Optional.ofNullable(absoluteProjectDir.getParentFile())
-                .map(File::getParentFile)
-                .orElse(null);
-        if (parentDir == null) {
-            parentDir = new File(System.getProperty("java.io.tmpdir"));
-        }
-        String suffix = Integer.toUnsignedString(absoluteProjectDir.getAbsolutePath().hashCode());
-        return new File(parentDir, ".gradle-test-kit-" + absoluteProjectDir.getName() + "-" + suffix);
     }
 
     private static File copyProject(File rootDir, String project) {

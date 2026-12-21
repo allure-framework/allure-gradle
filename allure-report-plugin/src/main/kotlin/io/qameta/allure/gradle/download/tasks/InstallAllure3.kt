@@ -91,6 +91,11 @@ abstract class InstallAllure3 : DefaultTask() {
                 installTarget
             )
             environment(resolveEnvironment())
+            if (!Os.isFamily(Os.FAMILY_WINDOWS)) {
+                // The Unix npm launcher uses /usr/bin/env node.
+                val path = listOfNotNull(npmExecutable.parent, environment["PATH"])
+                environment("PATH", path.joinToString(File.pathSeparator))
+            }
         }
         val cli = installDir.resolve("node_modules/allure/cli.js")
         if (!cli.isFile) {
